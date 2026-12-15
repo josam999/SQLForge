@@ -1,0 +1,20 @@
+{
+  "name": "SQLForge — SQL على CSV وExcel",
+  "short_name": "SQLForge",
+  "description": "ارمي ملف CSV أو Excel، اكتب SQL حقيقي، شوف النتيجة والرسم، وشاركها برابط. مفيش سيرفر ومفيش تنزيل.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f7fc",
+  "theme_color": "#1457c0",
+  "lang": "ar",
+  "dir": "rtl",
+  "categories": ["productivity", "utilities", "developer"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

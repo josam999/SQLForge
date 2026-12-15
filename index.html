@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f7fc">
+<title>SQLForge — SQL على ملفات CSV وExcel في المتصفح</title>
+<meta name="description" content="ارمي ملف CSV أو Excel في المتصفح، اكتب SQL حقيقي، شوف النتيجة والرسم البياني، وشارك النتيجة برابط. مفيش سيرفر ومفيش تنزيل.">
+<meta name="keywords" content="SQL في المتصفح, تشغيل SQL على CSV, SQL على Excel, أداة SQL أونلاين, محلل بيانات, تعلم SQL, SQLite في المتصفح, SQLite browser, query CSV online, SQL on Excel, run SQL in browser, data analysis tool, SQL playground, no server SQL">
+<meta name="author" content="josam999">
+<link rel="canonical" href="https://josam999.github.io/SQLForge/">
+<meta name="sqlforge-build" content="2026-12-15T03:06:00Z">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SQLForge">
+<meta property="og:title" content="SQLForge — SQL على CSV وExcel في المتصفح">
+<meta property="og:description" content="ملف CSV أو Excel، SQL حقيقي، نتيجة وجراف، ورابط تشارك بيه التحليل. مفيش سيرفر ومفيش تنزيل.">
+<meta property="og:url" content="https://josam999.github.io/SQLForge/">
+<meta property="og:image" content="https://josam999.github.io/SQLForge/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ar_EG">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SQLForge — SQL على CSV وExcel في المتصفح">
+<meta name="twitter:description" content="ارمي الملف، اكتب SQL، خد النتيجة والرسم، وشاركها برابط.">
+<meta name="twitter:image" content="https://josam999.github.io/SQLForge/og.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="SQLForge">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="app.css?v=2026-12-15T03:06:00Z">
+</head>
+<body>
+<p class="vh">SQLForge — SQL على CSV وExcel في المتصفح</p>
+
+<header class="top">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <ellipse cx="12" cy="5.6" rx="7.2" ry="2.9"/>
+        <path d="M4.8 5.6v6.1c0 1.6 3.2 2.9 7.2 2.9s7.2-1.3 7.2-2.9V5.6"/>
+        <path d="M4.8 11.7v6.2c0 1.6 3.2 2.9 7.2 2.9 1.5 0 2.9-.2 4-.7"/>
+        <path d="M17.4 14.6l1.2 2.4 2.4 1.2-2.4 1.2-1.2 2.4-1.2-2.4-2.4-1.2 2.4-1.2z" fill="currentColor" stroke="none"/>
+      </svg>
+    </span>
+    <span class="brand-text">
+      <span class="brand-name">SQLForge</span>
+      <span class="brand-sub" id="brandSub">SQL على ملفاتك، في المتصفح</span>
+    </span>
+  </div>
+  <div class="top-actions">
+    <button class="iconbtn" id="langBtn" aria-label="تغيير اللغة / Change language" title="English">EN</button>
+    <button class="install" id="installBtn" hidden>تثبيت</button>
+  </div>
+</header>
+
+<main>
+  <!-- ============ 1. البيانات ============ -->
+  <section class="view active" id="view-data" aria-labelledby="hData">
+    <h1 class="sect-title" id="hData" style="margin-top:var(--sp-10)">بياناتك</h1>
+    <p class="sect-sub" id="dataSub">CSV أو Excel — بيتقري على جهازك، مش بيترفع لأي مكان.</p>
+
+    <div class="drop" id="drop" role="button" tabindex="0" aria-label="أضف ملف CSV أو Excel">
+      <span class="di" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 16V4"/><path d="m7.5 8.5 4.5-4.5 4.5 4.5"/><path d="M4.5 15v3.5A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5V15"/>
+        </svg>
+      </span>
+      <b id="dropTitle">ارمي ملف هنا</b>
+      <small id="dropSub">CSV أو Excel (xlsx/xls) · تقدر تختار أكتر من ملف · لغاية 30 ميجا</small>
+      <button class="btn" id="pickBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+        <span id="pickLbl">اختار ملف</span>
+      </button>
+      <input type="file" id="fileInput" accept=".csv,.txt,.tsv,.xlsx,.xls,.xlsm" multiple hidden>
+    </div>
+
+    <div id="loadMsg" aria-live="polite"></div>
+
+    <div class="sect" id="sampleSect">
+      <div class="sect-head">
+        <h2 class="sect-title" id="sampleTitle">مفيش ملف؟ جرّب ببيانات جاهزة</h2>
+      </div>
+      <div class="chips" id="sampleChips"></div>
+    </div>
+
+    <div class="sect" id="tablesSect" hidden>
+      <div class="sect-head">
+        <h2 class="sect-title" id="tablesTitle">الجداول</h2>
+        <button class="link" id="clearAll">امسح الكل</button>
+      </div>
+      <div id="tablesList"></div>
+    </div>
+
+    <div class="sect" id="previewSect" hidden>
+      <div class="sect-head">
+        <h2 class="sect-title" id="previewTitle">معاينة</h2>
+        <span class="pill ghost" id="previewName"></span>
+      </div>
+      <div class="prevwrap" id="previewWrap"></div>
+    </div>
+  </section>
+
+  <!-- ============ 2. الاستعلام ============ -->
+  <section class="view" id="view-query" aria-labelledby="hQuery">
+    <h1 class="sect-title" id="hQuery" style="margin-top:var(--sp-10)">الاستعلام</h1>
+    <p class="sect-sub" id="querySub">SQL حقيقي على SQLite — JOIN وGROUP BY وwindow functions، كله شغال.</p>
+
+    <div id="queryMsg" aria-live="polite"></div>
+
+    <div class="editor">
+      <div class="editor-bar">
+        <span class="lbl">SQL</span>
+        <span class="hint" id="editorHint">Ctrl+Enter يشغّل</span>
+      </div>
+      <label class="vh" for="sql">استعلام SQL</label>
+      <textarea id="sql" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off"
+        placeholder="SELECT * FROM my_table LIMIT 50;"></textarea>
+      <div class="editor-foot">
+        <button class="btn" id="runBtn">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.9l10.4-6.8a1 1 0 0 0 0-1.7L9.6 4.3A1 1 0 0 0 8 5.2z"/></svg>
+          <span id="runLbl">شغّل</span>
+        </button>
+        <button class="btn ghost sm" id="formatBtn" title="نسّق الاستعلام">تنسيق</button>
+        <button class="btn ghost sm" id="clearSql">مسح</button>
+      </div>
+    </div>
+
+    <div class="sect" id="snipSect">
+      <div class="sect-head"><h2 class="sect-title" id="snipTitle">أمثلة سريعة</h2></div>
+      <div class="chips" id="snips"></div>
+    </div>
+
+    <div class="sect" id="histSect" hidden>
+      <div class="sect-head">
+        <h2 class="sect-title" id="histTitle">آخر الاستعلامات</h2>
+        <button class="link" id="clearHist">امسح</button>
+      </div>
+      <div class="card tight" id="histList"></div>
+    </div>
+  </section>
+
+  <!-- ============ 3. النتيجة ============ -->
+  <section class="view" id="view-result" aria-labelledby="hRes">
+    <h1 class="sect-title" id="hRes" style="margin-top:var(--sp-10)">النتيجة</h1>
+    <div id="resMsg" aria-live="polite"></div>
+    <div id="resEmpty" class="empty" data-ar="شغّل استعلام وشوف النتيجة هنا." data-en="Run a query and the result lands here.">شغّل استعلام وشوف النتيجة هنا.</div>
+
+    <div id="resBody" hidden>
+      <div class="resbar">
+        <div class="stat" id="resStat"></div>
+        <div class="row">
+          <button class="pill ghost" id="copyRes">نسخ</button>
+          <button class="pill ghost" id="dlCsv">CSV</button>
+          <button class="pill ghost" id="dlJson">JSON</button>
+        </div>
+      </div>
+      <div class="prevwrap" id="resTableWrap"></div>
+
+      <div class="sect" id="chartSect">
+        <div class="sect-head"><h2 class="sect-title" id="chartTitle">الرسم</h2></div>
+        <div class="chartcard">
+          <div class="chartctl" id="chartCtl">
+            <div class="segmented" id="chartTypes"></div>
+            <select class="sel" id="xCol" aria-label="عمود المحور الأفقي"></select>
+            <select class="sel" id="yCol" aria-label="عمود القيمة"></select>
+          </div>
+          <div class="chartwrap" id="chartWrap"></div>
+          <div class="legend" id="chartLegend"></div>
+        </div>
+      </div>
+
+      <div class="sect">
+        <button class="btn wide" id="shareBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l2-2A5 5 0 0 0 12.5 4.5l-1 1"/><path d="M14 11a5 5 0 0 0-7.5-.5l-2 2A5 5 0 0 0 11.5 19.5l1-1"/></svg>
+          <span id="shareLbl">شارك النتيجة برابط</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 4. مساعدة ============ -->
+  <section class="view" id="view-help" aria-labelledby="hHelp">
+    <h1 class="sect-title" id="hHelp" style="margin-top:var(--sp-10)">مساعدة</h1>
+    <div class="card help" id="helpBody"></div>
+  </section>
+</main>
+
+<nav class="tabbar" aria-label="الأقسام">
+  <button class="tab active" id="tab-data" data-view="data">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <ellipse cx="12" cy="5.5" rx="7" ry="2.7"/><path d="M5 5.5v6c0 1.5 3.1 2.7 7 2.7s7-1.2 7-2.7v-6"/><path d="M5 11.5v6c0 1.5 3.1 2.7 7 2.7s7-1.2 7-2.7v-6"/>
+    </svg>
+    <span data-ar="البيانات" data-en="Data">البيانات</span>
+  </button>
+  <button class="tab" id="tab-query" data-view="query">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8 6 3 12l5 6"/><path d="m16 6 5 6-5 6"/>
+    </svg>
+    <span data-ar="الاستعلام" data-en="Query">الاستعلام</span>
+  </button>
+  <button class="tab" id="tab-result" data-view="result">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M3.5 9.5h17"/><path d="M9.5 9.5V20"/>
+    </svg>
+    <span data-ar="النتيجة" data-en="Result">النتيجة</span>
+    <span class="cnt" id="resCount" hidden></span>
+  </button>
+  <button class="tab" id="tab-help" data-view="help">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.2 1-1.2 1.9"/><circle cx="12" cy="17" r=".9" fill="currentColor" stroke="none"/>
+    </svg>
+    <span data-ar="مساعدة" data-en="Help">مساعدة</span>
+  </button>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<div id="sheetHost"></div>
+
+<script src="xlsx.full.min.js" defer></script>
+<script src="i18n.js?v=2026-12-15T03:06:00Z" defer></script>
+<script src="csv.js?v=2026-12-15T03:06:00Z" defer></script>
+<script src="share.js?v=2026-12-15T03:06:00Z" defer></script>
+<script src="chart.js?v=2026-12-15T03:06:00Z" defer></script>
+<script src="samples.js?v=2026-12-15T03:06:00Z" defer></script>
+<script src="store.js?v=2026-12-15T03:06:00Z" defer></script>
+<script src="app.js?v=2026-12-15T03:06:00Z" defer></script>
+<script>window.__sqlforgeBuild='2026-12-15T03:06:00Z';</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
+</body>
+</html>
