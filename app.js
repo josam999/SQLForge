@@ -174,6 +174,25 @@
     }];
   }
 
+  /* The Excel parser is 930 KB, and most visitors only ever paste a CSV, so it
+     is no longer in the first paint. It is still in the service worker's shell
+     list, so it downloads with the rest of the app and stays available offline;
+     this only decides when the browser parses and runs it. */
+  var xlsxReady = null;
+  function ensureXLSX() {
+    if (typeof XLSX !== 'undefined') return Promise.resolve();
+    if (!xlsxReady) {
+      xlsxReady = new Promise(function (resolve, reject) {
+        var s = document.createElement('script');
+        s.src = 'xlsx.full.min.js';
+        s.onload = function () { resolve(); };
+        s.onerror = function () { xlsxReady = null; reject(new Error('errFile')); };
+        document.head.appendChild(s);
+      });
+    }
+    return xlsxReady;
+  }
+
   function readExcelFile(file, buffer) {
     if (typeof XLSX === 'undefined') throw new Error('errFile');
     var wb = XLSX.read(new Uint8Array(buffer), { type: 'array', cellDates: true, dense: false });
@@ -198,6 +217,15 @@
     return out;
   }
 
+  /* Warm the parser in the background once the page is idle: it comes from the
+     service worker cache, so this costs no network and Excel is ready on tap. */
+  function warmXLSX() {
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(function () { ensureXLSX().catch(function () {}); }, { timeout: 4000 });
+    else setTimeout(function () { ensureXLSX().catch(function () {}); }, 2500);
+  }
+  if (document.readyState === 'complete') warmXLSX();
+  else addEventListener('load', warmXLSX);
+
   function handleFiles(fileList) {
     var files = Array.prototype.slice.call(fileList || []);
     if (!files.length || S.busy) return;
@@ -214,7 +242,7 @@
         var isExcel = /\.(xlsx|xlsm|xls)$/i.test(file.name);
         var isCSV = /\.(csv|tsv|txt)$/i.test(file.name);
         if (!isExcel && !isCSV) { failures.push(file.name + ': ' + T('errExt')); return; }
-        return new Promise(function (resolve) {
+        return (isExcel ? ensureXLSX() : Promise.resolve()).then(function () { return new Promise(function (resolve) {
           var reader = new FileReader();
           reader.onload = function () {
             try {
@@ -229,7 +257,7 @@
           };
           reader.onerror = function () { failures.push(file.name + ': ' + T('errFile')); resolve(); };
           reader.readAsArrayBuffer(file);
-        });
+        }); });
       });
     });
 
