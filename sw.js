@@ -5,7 +5,7 @@
    stale HTTP-cache entry into the new cache. Navigations stay network-first so
    a share link always resolves to the current app; stamped assets are
    immutable, so they come from the cache and the app opens offline. */
-const BUILD = '2026-12-15T03:06:00Z';
+const BUILD = '2026-12-18T20:00:00Z';
 const CACHE = 'sqlforge-' + BUILD;
 const V = '?v=' + BUILD;
 const SHELL = [
